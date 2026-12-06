@@ -122,8 +122,8 @@ function App() {
                <CurrentRate
                   selectedCurrency1={selectedCurrencies.currency1}
                   selectedCurrency2={selectedCurrencies.currency2}
-                  data={data}
                   endDate={endDate}
+                  latest={latest}
                />
             </Card>
 

@@ -1,11 +1,6 @@
 import HR from "./HR";
 
-export default function CurrentRate({
-   selectedCurrency1,
-   selectedCurrency2,
-   endDate,
-   data,
-}) {
+export default function CurrentRate({ selectedCurrency1, selectedCurrency2, endDate, latest }) {
    let day = endDate.slice(8, 10);
    let month = endDate.slice(5, 7);
    let year = endDate.slice(0, 4);
@@ -22,21 +17,13 @@ export default function CurrentRate({
             <div>
                1 {selectedCurrency1} ={" "}
                <span className="result">
-                  {data &&
-                     parseFloat(
-                        data.response[endDate][selectedCurrency2]
-                     ).toFixed(4)}{" "}
-                  {selectedCurrency2}
+                  {latest.toFixed(4)} {selectedCurrency2}
                </span>
             </div>
             <div>
                1 {selectedCurrency2} ={" "}
                <span className="result">
-                  {data &&
-                     (1 / +data.response[endDate][selectedCurrency2]).toFixed(
-                        4
-                     )}{" "}
-                  {selectedCurrency1}
+                  {(1 / latest).toFixed(4)} {selectedCurrency1}
                </span>
             </div>
          </div>
