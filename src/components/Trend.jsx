@@ -1,19 +1,16 @@
 import { OFFSET } from "../utils";
 import HR from "./HR";
 
-export default function Trend({
-   selectedCurrency1,
-   selectedCurrency2,
-   first,
-   latest,
-}) {
-   let trend = (1 - first / latest) * 100;
-   let trendWording =
-      trend > 0 ? (
-         <span className="rising">gestiegen</span>
-      ) : (
-         <span className="dropping">gefallen</span>
-      );
+export default function Trend({ selectedCurrency1, selectedCurrency2, first, latest }) {
+   const trend = ((latest - first) / first) * 100;
+
+   let trendWording = <span>unverändert</span>;
+   if (trend > 0) {
+      trendWording = <span className="rising">gestiegen</span>;
+   }
+   if (trend < 0) {
+      trendWording = <span className="dropping">gefallen</span>;
+   }
 
    return (
       <>
@@ -23,9 +20,7 @@ export default function Trend({
          </div>
          <div className="mid-card">
             <div>
-               <span className="bold">{selectedCurrency1}</span>{" "}
-               <span>{"=>"}</span>{" "}
-               <span className="bold">{selectedCurrency2}</span>
+               <span className="bold">{selectedCurrency1}</span> <span>{"=>"}</span> <span className="bold">{selectedCurrency2}</span>
             </div>
             <div>{trendWording}</div>
             <span className="bold">{Math.abs(trend).toFixed(4)}%</span>

@@ -1,29 +1,29 @@
-import { useState } from "react"
+import { useState } from "react";
 
 export default function useApiCall(url, storageKey) {
-
-   const [data, setData] = useState(null)
-   const [error, setError] = useState(null)
-   const [isFetching, setIsFetching] = useState(false)
+   const [data, setData] = useState(null);
+   const [error, setError] = useState(null);
+   const [isFetching, setIsFetching] = useState(false);
 
    async function getApiData() {
-      setIsFetching(true)
+      setIsFetching(true);
       try {
          const response = await fetch(url);
          if (!response.ok) {
             throw new Error("Fehlerhaftes fetch");
          }
          const dat = await response.json();
-         console.log("API call");
-         console.log(dat)
+         if (import.meta.env.DEV) {
+            console.log("API call");
+         }
          setData(dat);
          localStorage.setItem(storageKey, JSON.stringify(dat));
       } catch (err) {
          setError(err);
       } finally {
-         setIsFetching(false)
+         setIsFetching(false);
       }
    }
 
-   return { data, error, getApiData, setData, isFetching }
+   return { data, error, getApiData, setData, isFetching };
 }
