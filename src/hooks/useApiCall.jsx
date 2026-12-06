@@ -10,7 +10,7 @@ export default function useApiCall(url, storageKey) {
       try {
          const response = await fetch(url);
          if (!response.ok) {
-            throw new Error("Fehlerhaftes fetch");
+            throw new Error("Kurse konnten nicht geladen werden");
          }
          const dat = await response.json();
          if (import.meta.env.DEV) {

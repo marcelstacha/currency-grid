@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { currencies } from "../currencies";
 import { getDate, OFFSET } from "../utils";
 import useApiCall from "./useApiCall";
@@ -52,13 +52,6 @@ export default function useGetCurrencyData(selectedCurrency1, selectedCurrency2)
       // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [selectedCurrency1, endDate]);
 
-   useEffect(() => {
-      if (data) {
-         localStorage.setItem(storageKey, JSON.stringify(data));
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-   }, [data, selectedCurrency1, startDate, endDate]);
-
    const { dataArray, dateArray, highest, lowest } = useMemo(() => {
       if (!data?.response) {
          return { dataArray: [], dateArray: [], highest: 0, lowest: Infinity };
@@ -71,15 +64,12 @@ export default function useGetCurrencyData(selectedCurrency1, selectedCurrency2)
       let workingDate = getDate(true, false);
 
       for (let i = 0; i < OFFSET; i++) {
-         workingDate.setDate(workingDate.getDate() + 1);
+         workingDate.setUTCDate(workingDate.getUTCDate() + 1);
          const dateISO = workingDate.toISOString().split("T")[0];
          let value;
          try {
             value = data.response[dateISO][selectedCurrency2];
-         } catch (e) {
-            console.error(e);
-            localStorage.removeItem(storageKey);
-            setShouldReload(true);
+         } catch {
             return { dataArray: [], dateArray: [], highest: 0, lowest: Infinity };
          }
 
@@ -104,20 +94,27 @@ export default function useGetCurrencyData(selectedCurrency1, selectedCurrency2)
          highest: tempHighest,
          lowest: tempLowest,
       };
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [data, selectedCurrency2]);
 
-   useEffect(() => {
-      const delay = setTimeout(() => {
-         if (dataArray.length > 0 && dataArray.every((item) => item === 1)) {
-            if (selectedCurrency1 !== selectedCurrency2) {
-               setShouldReload(true);
-            }
-         }
-      }, 500);
+   const reloadCount = useRef(0);
 
-      return () => clearTimeout(delay);
-   }, [dataArray, selectedCurrency1, selectedCurrency2, setShouldReload]);
+   useEffect(() => {
+      reloadCount.current = 0;
+   }, [selectedCurrency1]);
+
+   useEffect(() => {
+      if (!data || isFetching) return;
+
+      const isEmpty = dataArray.length === 0;
+      const isAllOne = selectedCurrency1 !== selectedCurrency2 && dataArray.every((item) => item === 1);
+
+      if ((isEmpty || isAllOne) && reloadCount.current < 2) {
+         reloadCount.current = reloadCount.current + 1;
+         localStorage.removeItem(storageKey);
+         setShouldReload(true);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [data, dataArray, isFetching]);
 
    const first = parseFloat(dataArray[0] || 0);
    const latest = parseFloat(dataArray[dataArray.length - 1] || 0);
