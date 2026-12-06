@@ -10,6 +10,13 @@ export async function handler(event) {
       const response = await fetch(url);
       const data = await response.json();
 
+      if (!response.ok) {
+         return {
+            statusCode: response.status,
+            body: JSON.stringify({ error: "Kurse konnten nicht geladen werden" }),
+         };
+      }
+
       return {
          statusCode: 200,
          headers: {
