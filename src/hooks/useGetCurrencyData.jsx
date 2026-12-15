@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { currencies } from "../currencies";
 import { getDate, OFFSET } from "../utils";
 import useApiCall from "./useApiCall";
@@ -10,7 +10,7 @@ export default function useGetCurrencyData(selectedCurrency1, selectedCurrency2)
    const trueDate = new Date();
    const day = trueDate.getDate();
    const month = trueDate.getMonth() + 1;
-   const year = trueDate.getFullYear();
+   const year = trueDate.getFullYear().toString().slice(2, 4);
    const hour = new Date().getHours();
 
    let digitHour = "";
@@ -28,7 +28,9 @@ export default function useGetCurrencyData(selectedCurrency1, selectedCurrency2)
 
    const url = `/.netlify/functions/getRates?start_date=${startDate}&end_date=${endDate}&base=${selectedCurrency1}&symbols=${currencies}`;
    const dmy = digitDay + day + "." + digitMonth + month + "." + year;
-   const storageKey = `currencyBeacon|${digitHour}${hour}:00|-|${dmy}|-|${selectedCurrency1}|`;
+   const storageKey = `currencygrid-${digitHour}${hour}:00+${dmy}+${selectedCurrency1}`;
+
+   //löschen : starts with "currencygrid-"
 
    const { data, setData, error, getApiData, isFetching } = useApiCall(url, storageKey);
 
@@ -95,26 +97,6 @@ export default function useGetCurrencyData(selectedCurrency1, selectedCurrency2)
          lowest: tempLowest,
       };
    }, [data, selectedCurrency2]);
-
-   const reloadCount = useRef(0);
-
-   useEffect(() => {
-      reloadCount.current = 0;
-   }, [selectedCurrency1]);
-
-   useEffect(() => {
-      if (!data || isFetching) return;
-
-      const isEmpty = dataArray.length === 0;
-      const isAllOne = selectedCurrency1 !== selectedCurrency2 && dataArray.every((item) => item === 1);
-
-      if ((isEmpty || isAllOne) && reloadCount.current < 2) {
-         reloadCount.current = reloadCount.current + 1;
-         localStorage.removeItem(storageKey);
-         setShouldReload(true);
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-   }, [data, dataArray, isFetching]);
 
    const first = parseFloat(dataArray[0] || 0);
    const latest = parseFloat(dataArray[dataArray.length - 1] || 0);
