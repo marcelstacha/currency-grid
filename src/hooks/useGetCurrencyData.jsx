@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { currencies } from "../currencies";
 import { getDate, OFFSET } from "../utils";
 import useApiCall from "./useApiCall";
 
 export default function useGetCurrencyData(selectedCurrency1, selectedCurrency2) {
-   const [shouldReload, setShouldReload] = useState(false);
    const startDate = getDate(true, true);
    const endDate = getDate(false, true);
    const trueDate = new Date();
@@ -28,18 +27,10 @@ export default function useGetCurrencyData(selectedCurrency1, selectedCurrency2)
 
    const url = `/.netlify/functions/getRates?start_date=${startDate}&end_date=${endDate}&base=${selectedCurrency1}&symbols=${currencies}`;
    const dmy = digitDay + day + "." + digitMonth + month + "." + year;
-   const storageKey = `currencygrid-${digitHour}${hour}:00+${dmy}+${selectedCurrency1}`;
-
-   //löschen : starts with "currencygrid-"
+   const timestampKey = `${digitHour}${hour}:00+${dmy}`;
+   const storageKey = `currencygrid-${timestampKey}+${selectedCurrency1}`;
 
    const { data, setData, error, getApiData, isFetching } = useApiCall(url, storageKey);
-
-   useEffect(() => {
-      if (shouldReload) {
-         getApiData();
-         setShouldReload(false);
-      }
-   }, [shouldReload, getApiData]);
 
    useEffect(() => {
       const savedData = localStorage.getItem(storageKey);
@@ -49,6 +40,14 @@ export default function useGetCurrencyData(selectedCurrency1, selectedCurrency2)
             console.log("LocalStorage loaded");
          }
       } else {
+         for (const key of Object.keys(localStorage)) {
+            if (key.startsWith("currencygrid") && !key.includes(timestampKey)) {
+               localStorage.removeItem(key);
+               if (import.meta.env.DEV) {
+                  console.log(`removed ${key} from localstorage`);
+               }
+            }
+         }
          getApiData();
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -109,8 +108,6 @@ export default function useGetCurrencyData(selectedCurrency1, selectedCurrency2)
       highest,
       lowest,
       getApiData,
-      shouldReload,
-      setShouldReload,
       setData,
       storageKey,
       endDate,
