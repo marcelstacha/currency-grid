@@ -66,6 +66,8 @@ function App() {
    }
 
    function handleCurrencies(i, value) {
+      if (isLoading) return;
+
       if (i == 1) {
          setSelectedCurrencies((prev) => ({ ...prev, currency1: value }));
       } else if (i == 2) {
@@ -74,6 +76,8 @@ function App() {
    }
 
    function currencySwitch() {
+      if (isLoading) return;
+
       setSelectedCurrencies((prev) => ({
          currency1: prev.currency2,
          currency2: prev.currency1,

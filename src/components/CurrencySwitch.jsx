@@ -2,15 +2,13 @@ import { useState } from "react";
 
 import Bill from "./Bill";
 
-export default function CurrencySwitch({ selectedCurrency1, selectedCurrency2, onClick, isIcon = false }) {
+export default function CurrencySwitch({ selectedCurrency1, selectedCurrency2, onClick }) {
    const [hovered, setHovered] = useState(false);
 
    const path1 = selectedCurrency1.toLowerCase() + ".jpg";
    const path2 = selectedCurrency2.toLowerCase() + ".jpg";
 
-   return isIcon ? (
-      <button className="switch-icon darkmode-btn" aria-label="Währungen tauschen" onClick={onClick}></button>
-   ) : (
+   return (
       <button
          className="bill-container darkmode-btn"
          onClick={onClick}
