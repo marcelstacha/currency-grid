@@ -13,7 +13,7 @@ export default function useGetCurrencyData(selectedCurrency1, selectedCurrency2)
    const day = currentLocalTime.getDate();
    const month = currentLocalTime.getMonth() + 1;
    const year = currentLocalTime.getFullYear().toString().slice(2, 4);
-   const hour = new Date().getHours();
+   const hour = currentLocalTime.getHours();
 
    let digitHour = "";
    let digitDay = "";
