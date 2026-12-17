@@ -5,7 +5,7 @@ import Card from "./Card";
 
 export default function Funfact() {
    const { funfact, handleManualClick, handleMouseLeave, handleMouseEnter } = useFunfact();
-   const throttledClick = useThrottle(handleManualClick, 800);
+   const throttledClick = useThrottle(handleManualClick);
 
    return (
       <Card
