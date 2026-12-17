@@ -4,7 +4,7 @@ import useThrottle from "../hooks/useThrottle.jsx";
 import Card from "./Card";
 
 export default function Funfact() {
-   const { funfact, handleManualClick } = useFunfact();
+   const { funfact, handleManualClick, handleMouseLeave, handleMouseEnter } = useFunfact();
    const throttledClick = useThrottle(handleManualClick, 800);
 
    return (
@@ -12,6 +12,8 @@ export default function Funfact() {
          id="card-7"
          loading={false}
          onClick={throttledClick}
+         onMouseEnter={handleMouseEnter}
+         onMouseLeave={handleMouseLeave}
          style={{
             cursor: "pointer",
             display: "flex",

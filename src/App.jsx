@@ -17,7 +17,7 @@ import Trend from "./components/Trend";
 
 import useDarkMode from "./hooks/useDarkMode.jsx";
 import useGetCurrencyData from "./hooks/useGetCurrencyData.jsx";
-import useThrottle from "./hooks/useThrottle.jsx";
+//import useThrottle from "./hooks/useThrottle.jsx";
 import useWindowWidth from "./hooks/useWindowWidth";
 
 import { currencies, currencySymbols } from "./currencies.js";
@@ -37,7 +37,7 @@ function App() {
 
    const [isDarkMode, setIsDarkMode] = useDarkMode();
    const windowWidth = useWindowWidth();
-   const throttledSwitch = useThrottle(currencySwitch);
+   // const throttledSwitch = useThrottle(currencySwitch);
 
    const { data, error, rates, labels, highest, lowest, endDate, first, latest, isFetching } = useGetCurrencyData(
       selectedCurrencies.currency1,
@@ -161,7 +161,7 @@ function App() {
                <CurrencySwitch
                   selectedCurrency1={selectedCurrencies.currency1}
                   selectedCurrency2={selectedCurrencies.currency2}
-                  onClick={selectedCurrencies.currency1 != selectedCurrencies.currency2 ? throttledSwitch : undefined}
+                  onClick={selectedCurrencies.currency1 != selectedCurrencies.currency2 ? currencySwitch : undefined}
                />
             </Card>
             <Card id="card-3" loading={isLoading}>
