@@ -159,9 +159,6 @@ function App() {
             </Card>
             <Card id="card-5" loading={false}>
                <CurrencySwitch
-                  handleCurrencies={handleCurrencies}
-                  currencySymbols={currencySymbols}
-                  currencies={currencies}
                   selectedCurrency1={selectedCurrencies.currency1}
                   selectedCurrency2={selectedCurrencies.currency2}
                   onClick={selectedCurrencies.currency1 != selectedCurrencies.currency2 ? throttledSwitch : undefined}
