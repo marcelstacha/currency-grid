@@ -39,7 +39,7 @@ function App() {
    const windowWidth = useWindowWidth();
    const throttledSwitch = useThrottle(currencySwitch);
 
-   const { data, error, dataArray, dateArray, highest, lowest, storageKey, endDate, first, latest, isFetching } = useGetCurrencyData(
+   const { data, error, rates, labels, highest, lowest, endDate, first, latest, isFetching } = useGetCurrencyData(
       selectedCurrencies.currency1,
       selectedCurrencies.currency2
    );
@@ -111,13 +111,12 @@ function App() {
                <Graph
                   selectedCurrency1={selectedCurrencies.currency1}
                   selectedCurrency2={selectedCurrencies.currency2}
-                  dataArray={dataArray}
-                  dateArray={dateArray}
+                  rates={rates}
+                  labels={labels}
                   highest={highest}
                   lowest={lowest}
                   isDarkMode={isDarkMode}
                   windowWidth={windowWidth}
-                  storageKey={storageKey}
                   isLoading={isLoading}
                />
             </Card>
@@ -141,11 +140,7 @@ function App() {
             </Card>
 
             <Card id="card-8" loading={isLoading}>
-               <Average
-                  selectedCurrency1={selectedCurrencies.currency1}
-                  selectedCurrency2={selectedCurrencies.currency2}
-                  dataArray={dataArray}
-               />
+               <Average selectedCurrency1={selectedCurrencies.currency1} selectedCurrency2={selectedCurrencies.currency2} rates={rates} />
             </Card>
 
             <Funfact />

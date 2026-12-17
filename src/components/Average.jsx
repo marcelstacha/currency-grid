@@ -2,19 +2,15 @@ import { useMemo } from "react";
 import { OFFSET } from "../utils";
 import HR from "./HR";
 
-export default function Average({
-   dataArray,
-   selectedCurrency1,
-   selectedCurrency2,
-}) {
+export default function Average({ rates, selectedCurrency1, selectedCurrency2 }) {
    const { avg1, avg2 } = useMemo(() => {
-      const sum = dataArray.reduce((acc, curr) => acc + curr, 0);
+      const sum = rates.reduce((acc, curr) => acc + curr, 0);
       const average = sum / OFFSET;
       return {
          avg1: average.toFixed(4),
          avg2: (1 / average).toFixed(4),
       };
-   }, [dataArray]);
+   }, [rates]);
 
    return (
       <>

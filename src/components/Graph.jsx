@@ -5,7 +5,7 @@ import { fullCurrencyName } from "../currencies";
 
 ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, Tooltip, Legend, Title);
 
-export default function Graph({ selectedCurrency1, selectedCurrency2, dataArray, dateArray, highest, lowest, isDarkMode, windowWidth, isLoading }) {
+export default function Graph({ selectedCurrency1, selectedCurrency2, rates, labels, highest, lowest, isDarkMode, windowWidth, isLoading }) {
    const [bgColor, setBgColor] = useState("");
    const [secondaryColor, setSecondaryColor] = useState("");
 
@@ -54,10 +54,10 @@ export default function Graph({ selectedCurrency1, selectedCurrency2, dataArray,
    }
 
    const combinedData = {
-      labels: dateArray,
+      labels: labels,
       datasets: [
          {
-            data: dataArray,
+            data: rates,
             borderColor: graph,
             tension: 0.2,
             borderWidth: stroke,

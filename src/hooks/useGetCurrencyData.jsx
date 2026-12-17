@@ -1,15 +1,18 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { currencies } from "../currencies";
-import { getDate, OFFSET } from "../utils";
-import useApiCall from "./useApiCall";
+import { buildChartData, getNewYorkDate, removeOldCache } from "../utils";
 
 export default function useGetCurrencyData(selectedCurrency1, selectedCurrency2) {
-   const startDate = getDate(true, true);
-   const endDate = getDate(false, true);
-   const trueDate = new Date();
-   const day = trueDate.getDate();
-   const month = trueDate.getMonth() + 1;
-   const year = trueDate.getFullYear().toString().slice(2, 4);
+   const [data, setData] = useState(null);
+   const [error, setError] = useState(null);
+   const [isFetching, setIsFetching] = useState(false);
+
+   const startDate = getNewYorkDate({ subtractOffset: true, asIsoString: true });
+   const endDate = getNewYorkDate({ subtractOffset: false, asIsoString: true });
+   const currentLocalTime = new Date();
+   const day = currentLocalTime.getDate();
+   const month = currentLocalTime.getMonth() + 1;
+   const year = currentLocalTime.getFullYear().toString().slice(2, 4);
    const hour = new Date().getHours();
 
    let digitHour = "";
@@ -30,7 +33,25 @@ export default function useGetCurrencyData(selectedCurrency1, selectedCurrency2)
    const timestampKey = `${digitHour}${hour}:00+${dmy}`;
    const storageKey = `currencygrid-${timestampKey}+${selectedCurrency1}`;
 
-   const { data, setData, error, getApiData, isFetching } = useApiCall(url, storageKey);
+   async function getApiData() {
+      setIsFetching(true);
+      try {
+         const response = await fetch(url);
+         if (!response.ok) {
+            throw new Error("Kurse konnten nicht geladen werden");
+         }
+         const dat = await response.json();
+         if (import.meta.env.DEV) {
+            console.log("API call");
+         }
+         setData(dat);
+         localStorage.setItem(storageKey, JSON.stringify(dat));
+      } catch (err) {
+         setError(err);
+      } finally {
+         setIsFetching(false);
+      }
+   }
 
    useEffect(() => {
       const savedData = localStorage.getItem(storageKey);
@@ -40,76 +61,29 @@ export default function useGetCurrencyData(selectedCurrency1, selectedCurrency2)
             console.log("LocalStorage loaded");
          }
       } else {
-         for (const key of Object.keys(localStorage)) {
-            if (key.startsWith("currencygrid") && !key.includes(timestampKey)) {
-               localStorage.removeItem(key);
-               if (import.meta.env.DEV) {
-                  console.log(`removed ${key} from localstorage`);
-               }
-            }
-         }
+         removeOldCache(timestampKey);
          getApiData();
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [selectedCurrency1, endDate]);
 
-   const { dataArray, dateArray, highest, lowest } = useMemo(() => {
+   const { rates, labels, highest, lowest } = useMemo(() => {
       if (!data?.response) {
-         return { dataArray: [], dateArray: [], highest: 0, lowest: Infinity };
+         return { rates: [], labels: [], highest: 0, lowest: Infinity };
       }
-
-      const tempDataArray = [];
-      const tempDateArray = [];
-      let tempHighest = 0;
-      let tempLowest = Infinity;
-      let workingDate = getDate(true, false);
-
-      for (let i = 0; i < OFFSET; i++) {
-         workingDate.setUTCDate(workingDate.getUTCDate() + 1);
-         const dateISO = workingDate.toISOString().split("T")[0];
-         let value;
-         try {
-            value = data.response[dateISO][selectedCurrency2];
-         } catch {
-            return { dataArray: [], dateArray: [], highest: 0, lowest: Infinity };
-         }
-
-         tempDataArray.push(value);
-
-         if (value > tempHighest) {
-            tempHighest = value;
-         }
-         if (value < tempLowest) {
-            tempLowest = value;
-         }
-         const formattedDate = dateISO.slice(5);
-         const dayLegend = formattedDate.slice(3, 5);
-         const monthLegend = formattedDate.slice(0, 2);
-         let legend = dayLegend + "." + monthLegend + ".";
-         tempDateArray.push(legend);
-      }
-
-      return {
-         dataArray: tempDataArray,
-         dateArray: tempDateArray,
-         highest: tempHighest,
-         lowest: tempLowest,
-      };
+      return buildChartData(data, selectedCurrency2);
    }, [data, selectedCurrency2]);
 
-   const first = parseFloat(dataArray[0] || 0);
-   const latest = parseFloat(dataArray[dataArray.length - 1] || 0);
+   const first = parseFloat(rates[0] || 0);
+   const latest = parseFloat(rates[rates.length - 1] || 0);
 
    return {
       data,
       error,
-      dataArray,
-      dateArray,
+      rates,
+      labels,
       highest,
       lowest,
-      getApiData,
-      setData,
-      storageKey,
       endDate,
       first,
       latest,
