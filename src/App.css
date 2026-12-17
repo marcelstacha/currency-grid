@@ -729,7 +729,7 @@ input {
    transform-origin: center bottom;
    object-position: center bottom;
    z-index: 11;
-   transform: rotate(-9deg) translateY(-12%) scale(0.77);
+   transform: rotate(-9deg) translateY(-12%) translateX(5%) scale(0.77); /* translateX(...)  */
 }
 
 #card-5 {
@@ -827,7 +827,7 @@ input {
       transform-origin: center bottom;
       object-position: center bottom;
       z-index: 11;
-      transform: rotate(-9deg) translateY(-16%) scale(0.77);
+      transform: rotate(-9deg) translateY(-16%) translateX(5%) scale(0.77);
    }
 }
 
@@ -1052,7 +1052,7 @@ input {
    }
 
    .bill-bottom {
-      transform: rotate(-9deg) translateY(-12%) scale(0.77);
+      transform: rotate(-9deg) translateY(-12%) translateX(5%) scale(0.77);
    }
 }
 
@@ -1252,6 +1252,6 @@ input {
    }
 
    .bill-bottom {
-      transform: rotate(-9deg) translateY(-17%) scale(0.77);
+      transform: rotate(-9deg) translateY(-17%) translateX(5%) scale(0.77);
    }
 }
